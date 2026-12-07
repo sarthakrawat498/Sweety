@@ -63,6 +63,17 @@ export class InMemoryReadingRepository implements ReadingRepository {
     )
   }
 
+  async findByDateRange(userId: string, from: string, to: string) {
+    return this.readings
+      .filter(
+        (reading) =>
+          reading.userId === userId &&
+          reading.date >= from &&
+          reading.date <= to,
+      )
+      .sort((left, right) => left.date.localeCompare(right.date))
+  }
+
   async findOwnedById(id: string, userId: string) {
     return (
       this.readings.find(

@@ -6,9 +6,14 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 interface AppDependencies {
   authRouter: Router
   readingRouter?: Router
+  reportRouter?: Router
 }
 
-export const createApp = ({ authRouter, readingRouter }: AppDependencies) => {
+export const createApp = ({
+  authRouter,
+  readingRouter,
+  reportRouter,
+}: AppDependencies) => {
   const app = express()
 
   app.disable('x-powered-by')
@@ -22,6 +27,9 @@ export const createApp = ({ authRouter, readingRouter }: AppDependencies) => {
   app.use('/api/auth', authRouter)
   if (readingRouter) {
     app.use('/api/readings', readingRouter)
+  }
+  if (reportRouter) {
+    app.use('/api/reports', reportRouter)
   }
   app.use(notFoundHandler)
   app.use(errorHandler)

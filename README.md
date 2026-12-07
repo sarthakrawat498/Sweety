@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 4 is complete: authentication and role authorization are in place, and patients can now create, list, edit, and delete their own glucose readings through a validated, paginated API. Reports and doctor-facing data routes will be added in later phases.
+Phase 5 is complete: authentication, role authorization, reading management, and patient reports are available through the API. Reports include daily, month-to-date, previous-month, and monthly chart data. Doctor-facing data routes will be added in the next backend phase.
 
 ## Repository structure
 
@@ -100,6 +100,19 @@ Create and edit payloads use date-only ISO values and one of the four slot ident
 
 Valid slots are `MORNING_FASTING`, `AFTER_BREAKFAST`, `AFTER_LUNCH`, and `AFTER_DINNER`. Values must be whole numbers from 40 through 600 mg/dl, dates cannot be in the future, and each patient can have only one reading per slot and at most four readings per date. Pagination defaults to 20 items and accepts a maximum limit of 100.
 
+## Report API
+
+All report endpoints currently require an authenticated patient session and use only that patient's readings.
+
+| Method | Endpoint                                     | Range                                                 |
+| ------ | -------------------------------------------- | ----------------------------------------------------- |
+| `GET`  | `/api/reports/daily?date=2026-10-15`         | Selected date                                         |
+| `GET`  | `/api/reports/month-to-date?date=2026-10-15` | First of the selected month through the selected date |
+| `GET`  | `/api/reports/monthly?date=2026-10-15`       | Complete previous calendar month                      |
+| `GET`  | `/api/reports/chart?month=2026-10`           | Chronological readings in the selected month          |
+
+Summary responses contain `highest`, `lowest`, `average`, and `count`. Averages are rounded to one decimal place. Empty reports return `null` for the three glucose statistics and zero for `count`. Daily reports also return their readings in clinical slot order; chart data is ordered by date and then slot.
+
 ## Run locally
 
 Start the client and server together:
@@ -128,7 +141,7 @@ npm run db:validate
 npm test
 ```
 
-API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, and deletion without requiring a live database.
+API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report boundaries, summary calculations, and chart ordering without requiring a live database.
 
 ## Planned architecture
 

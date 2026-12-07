@@ -1,4 +1,5 @@
 const datePattern = /^(\d{4})-(\d{2})-(\d{2})$/
+const monthPattern = /^(\d{4})-(\d{2})$/
 
 export const isCalendarDate = (value: string) => {
   const match = datePattern.exec(value)
@@ -35,4 +36,35 @@ export const currentDateInTimeZone = (timeZone: string, now = new Date()) => {
     parts.find((candidate) => candidate.type === type)?.value
 
   return `${part('year')}-${part('month')}-${part('day')}`
+}
+
+export const isCalendarMonth = (value: string) => {
+  const match = monthPattern.exec(value)
+  return Boolean(match && Number(match[2]) >= 1 && Number(match[2]) <= 12)
+}
+
+const padded = (value: number) => String(value).padStart(2, '0')
+
+export const rangeForMonth = (month: string) => {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(year!, monthNumber!, 0)).getUTCDate()
+
+  return {
+    from: `${month}-01`,
+    to: `${month}-${padded(lastDay)}`,
+  }
+}
+
+export const monthToDateRange = (date: string) => ({
+  from: `${date.slice(0, 7)}-01`,
+  to: date,
+})
+
+export const previousMonthRange = (date: string) => {
+  const year = Number(date.slice(0, 4))
+  const month = Number(date.slice(5, 7))
+  const previousYear = month === 1 ? year - 1 : year
+  const previousMonth = month === 1 ? 12 : month - 1
+
+  return rangeForMonth(`${previousYear}-${padded(previousMonth)}`)
 }

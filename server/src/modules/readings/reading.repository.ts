@@ -33,6 +33,11 @@ export interface ReadingRepository {
     slot: ReadingSlot,
     excludeId?: string,
   ): Promise<ReadingRecord | null>
+  findByDateRange(
+    userId: string,
+    from: string,
+    to: string,
+  ): Promise<ReadingRecord[]>
   findOwnedById(id: string, userId: string): Promise<ReadingRecord | null>
   listByUser(userId: string, page: number, limit: number): Promise<ReadingPage>
   updateOwned(
@@ -86,6 +91,21 @@ export class PrismaReadingRepository implements ReadingRepository {
     })
 
     return reading ? toReadingRecord(reading) : null
+  }
+
+  async findByDateRange(userId: string, from: string, to: string) {
+    const readings = await this.client.reading.findMany({
+      where: {
+        userId,
+        date: {
+          gte: toDatabaseDate(from),
+          lte: toDatabaseDate(to),
+        },
+      },
+      orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
+    })
+
+    return readings.map(toReadingRecord)
   }
 
   async findOwnedById(id: string, userId: string) {
