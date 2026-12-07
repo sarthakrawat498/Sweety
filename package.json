@@ -1,0 +1,28 @@
+{
+  "name": "sweety",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Blood glucose tracking and reporting for patients and their doctors.",
+  "workspaces": [
+    "client/sweety",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "concurrently -n client,server -c cyan,magenta \"npm run dev -w @sweety/client\" \"npm run dev -w @sweety/server\"",
+    "dev:client": "npm run dev -w @sweety/client",
+    "dev:server": "npm run dev -w @sweety/server",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.7.4"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}
