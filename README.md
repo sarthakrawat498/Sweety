@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 1 is complete: the React client and Express API are scaffolded with TypeScript, ESLint, Prettier, and shared workspace commands. Database, authentication, readings, reports, and doctor access will be added in later phases.
+Phase 2 is complete: the React client and Express API are scaffolded, and the PostgreSQL data layer now includes a Prisma schema, initial migration, database constraints, and repeatable demo seed data. Authentication, reading APIs, reports, and doctor-facing routes will be added in later phases.
 
 ## Repository structure
 
@@ -12,7 +12,7 @@ Phase 1 is complete: the React client and Express API are scaffolded with TypeSc
 .
 |-- client/sweety/   React and Vite frontend
 |-- server/          Node.js and Express API
-|-- prisma/          Reserved for the PostgreSQL schema and seed script
+|-- prisma/          PostgreSQL schema, migrations, and demo seed script
 |-- package.json     Shared workspace commands
 `-- README.md
 ```
@@ -21,10 +21,11 @@ The frontend currently remains in the generated `client/sweety` directory so the
 
 ## Prerequisites
 
-- Node.js 22 or newer
+- Node.js 22.18 or newer
 - npm 10 or newer
+- PostgreSQL 15 or newer
 
-PostgreSQL and Docker are not required until the database phase.
+Docker setup will be added in the final infrastructure phase. For now, use an existing local PostgreSQL instance.
 
 ## Install
 
@@ -33,6 +34,35 @@ From the repository root:
 ```bash
 npm install
 ```
+
+Copy `.env.example` to `.env`, then update `DATABASE_URL` if your PostgreSQL credentials or database name differ:
+
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sweety?schema=public"
+APP_TIMEZONE="Asia/Kolkata"
+PORT=3000
+```
+
+Create the empty `sweety` database, apply the committed migration, and load demo data:
+
+```bash
+npm run db:deploy
+npm run db:seed
+```
+
+For future schema changes during development, use `npm run db:migrate` to create and apply a new migration. Run `npm run db:generate` after pulling schema changes.
+
+## Demo data
+
+The repeatable seed creates these accounts with the password `DemoPass123!`:
+
+| Role    | Email                    | Assignment                                  |
+| ------- | ------------------------ | ------------------------------------------- |
+| Doctor  | `doctor@sweety.test`     | Assigned to Aarav Sharma                    |
+| Patient | `patient@sweety.test`    | Aarav Sharma                                |
+| Patient | `unassigned@sweety.test` | Meera Iyer; not assigned to the demo doctor |
+
+It also creates sample September and October 2026 readings. Passwords are hashed with bcrypt at cost factor 12 before storage.
 
 ## Run locally
 
@@ -58,6 +88,7 @@ npm run lint
 npm run typecheck
 npm run format:check
 npm run build
+npm run db:validate
 ```
 
 Automated tests will be introduced with the authentication and reading features, where they can exercise meaningful behavior.
@@ -75,6 +106,9 @@ Automated tests will be introduced with the authentication and reading features,
 
 - Public registration will create patient accounts only. Doctor accounts will be seeded or created through a future administrative process.
 - A patient may be assigned to more than one doctor.
+- Email addresses will be normalized to lowercase by the authentication service before storage; the database unique index then prevents duplicates.
+- The database enforces values from 40 through 600 mg/dl, one reading per patient/date/slot, and distinct users in a doctor-patient assignment. Application services will additionally verify that assignment members have the correct roles.
 - Reading dates will be stored as PostgreSQL `DATE` values and exchanged as `YYYY-MM-DD` strings to avoid UTC date shifts.
 - Report ranges will be inclusive, and an empty report will return a count of zero with nullable summary values.
+- Prisma 7.10.1 currently pins a development-time configuration dependency with a published ReDoS advisory. npm offers only an unsupported Prisma 6 downgrade; this should be revisited when Prisma publishes a compatible update. The affected configuration parser is not exposed through the running API.
 - With more time, the project would add refresh-token rotation, audit logs for doctor access, accessibility testing, and end-to-end browser tests.
