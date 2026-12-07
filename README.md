@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 2 is complete: the React client and Express API are scaffolded, and the PostgreSQL data layer now includes a Prisma schema, initial migration, database constraints, and repeatable demo seed data. Authentication, reading APIs, reports, and doctor-facing routes will be added in later phases.
+Phase 3 is complete: the PostgreSQL data layer is in place, and the Express API now supports patient registration, patient/doctor login, logout, current-session lookup, and reusable role authorization. Reading APIs, reports, and doctor-facing data routes will be added in later phases.
 
 ## Repository structure
 
@@ -41,6 +41,8 @@ Copy `.env.example` to `.env`, then update `DATABASE_URL` if your PostgreSQL cre
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sweety?schema=public"
 APP_TIMEZONE="Asia/Kolkata"
 PORT=3000
+JWT_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
+NODE_ENV="development"
 ```
 
 Create the empty `sweety` database, apply the committed migration, and load demo data:
@@ -63,6 +65,17 @@ The repeatable seed creates these accounts with the password `DemoPass123!`:
 | Patient | `unassigned@sweety.test` | Meera Iyer; not assigned to the demo doctor |
 
 It also creates sample September and October 2026 readings. Passwords are hashed with bcrypt at cost factor 12 before storage.
+
+## Authentication API
+
+| Method | Endpoint             | Access        | Purpose                                         |
+| ------ | -------------------- | ------------- | ----------------------------------------------- |
+| `POST` | `/api/auth/register` | Public        | Create a patient account and start a session    |
+| `POST` | `/api/auth/login`    | Public        | Log in a patient or doctor                      |
+| `POST` | `/api/auth/logout`   | Public        | Clear the current session cookie                |
+| `GET`  | `/api/auth/me`       | Authenticated | Return the logged-in user without password data |
+
+Registration accepts `name`, `email`, and `password`. It rejects unknown properties, so a public caller cannot inject a doctor role. Authentication is stored in the HTTP-only `sweety_session` cookie with `SameSite=Lax`; production mode additionally enables the `Secure` flag.
 
 ## Run locally
 
@@ -89,6 +102,7 @@ npm run typecheck
 npm run format:check
 npm run build
 npm run db:validate
+npm test
 ```
 
 Automated tests will be introduced with the authentication and reading features, where they can exercise meaningful behavior.
@@ -105,6 +119,8 @@ Automated tests will be introduced with the authentication and reading features,
 ## Notes
 
 - Public registration will create patient accounts only. Doctor accounts will be seeded or created through a future administrative process.
+- Passwords must contain 8–72 characters. The upper bound avoids bcrypt's silent input truncation behavior.
+- Sessions last seven days. Logging in again replaces the browser's current session cookie; server-side session revocation is outside the current scope.
 - A patient may be assigned to more than one doctor.
 - Email addresses will be normalized to lowercase by the authentication service before storage; the database unique index then prevents duplicates.
 - The database enforces values from 40 through 600 mg/dl, one reading per patient/date/slot, and distinct users in a doctor-patient assignment. Application services will additionally verify that assignment members have the correct roles.

@@ -23,6 +23,7 @@
     "format:check": "prettier --check .",
     "lint": "npm run lint --workspaces --if-present && npm run lint:database",
     "lint:database": "eslint prisma.config.ts prisma/**/*.ts",
+    "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run db:generate && npm run typecheck --workspaces --if-present && npm run typecheck:database",
     "typecheck:database": "tsc -p prisma/tsconfig.json --noEmit"
   },

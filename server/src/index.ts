@@ -1,8 +1,9 @@
 import { createApp } from './app.js'
+import { env } from './config/env.js'
+import { createProductionAuthRouter } from './modules/auth/auth.module.js'
 
-const port = Number(process.env.PORT ?? 3000)
-const app = createApp()
+const app = createApp({ authRouter: createProductionAuthRouter() })
 
-app.listen(port, () => {
-  console.log(`Sweety API listening on http://localhost:${port}`)
+app.listen(env.PORT, () => {
+  console.log(`Sweety API listening on http://localhost:${env.PORT}`)
 })
