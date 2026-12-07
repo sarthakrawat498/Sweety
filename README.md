@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 3 is complete: the PostgreSQL data layer is in place, and the Express API now supports patient registration, patient/doctor login, logout, current-session lookup, and reusable role authorization. Reading APIs, reports, and doctor-facing data routes will be added in later phases.
+Phase 4 is complete: authentication and role authorization are in place, and patients can now create, list, edit, and delete their own glucose readings through a validated, paginated API. Reports and doctor-facing data routes will be added in later phases.
 
 ## Repository structure
 
@@ -77,6 +77,29 @@ It also creates sample September and October 2026 readings. Passwords are hashed
 
 Registration accepts `name`, `email`, and `password`. It rejects unknown properties, so a public caller cannot inject a doctor role. Authentication is stored in the HTTP-only `sweety_session` cookie with `SameSite=Lax`; production mode additionally enables the `Secure` flag.
 
+## Reading API
+
+All reading endpoints require an authenticated patient session. Doctor accounts receive `403 Forbidden`, and ownership-scoped updates and deletes return `404` for another patient's records so the API does not reveal whether those records exist.
+
+| Method   | Endpoint                        | Purpose                                     |
+| -------- | ------------------------------- | ------------------------------------------- |
+| `GET`    | `/api/readings?page=1&limit=20` | List the patient's readings with pagination |
+| `POST`   | `/api/readings`                 | Create a reading                            |
+| `PATCH`  | `/api/readings/:id`             | Edit one or more reading fields             |
+| `DELETE` | `/api/readings/:id`             | Delete a reading                            |
+
+Create and edit payloads use date-only ISO values and one of the four slot identifiers:
+
+```json
+{
+  "date": "2026-10-15",
+  "slot": "AFTER_LUNCH",
+  "value": 148
+}
+```
+
+Valid slots are `MORNING_FASTING`, `AFTER_BREAKFAST`, `AFTER_LUNCH`, and `AFTER_DINNER`. Values must be whole numbers from 40 through 600 mg/dl, dates cannot be in the future, and each patient can have only one reading per slot and at most four readings per date. Pagination defaults to 20 items and accepts a maximum limit of 100.
+
 ## Run locally
 
 Start the client and server together:
@@ -105,7 +128,7 @@ npm run db:validate
 npm test
 ```
 
-Automated tests will be introduced with the authentication and reading features, where they can exercise meaningful behavior.
+API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, and deletion without requiring a live database.
 
 ## Planned architecture
 
@@ -125,6 +148,7 @@ Automated tests will be introduced with the authentication and reading features,
 - Email addresses will be normalized to lowercase by the authentication service before storage; the database unique index then prevents duplicates.
 - The database enforces values from 40 through 600 mg/dl, one reading per patient/date/slot, and distinct users in a doctor-patient assignment. Application services will additionally verify that assignment members have the correct roles.
 - Reading dates will be stored as PostgreSQL `DATE` values and exchanged as `YYYY-MM-DD` strings to avoid UTC date shifts.
+- The API decides whether a date is in the future using `APP_TIMEZONE`, rather than the server machine's local timezone.
 - Report ranges will be inclusive, and an empty report will return a count of zero with nullable summary values.
 - Prisma 7.10.1 currently pins a development-time configuration dependency with a published ReDoS advisory. npm offers only an unsupported Prisma 6 downgrade; this should be revisited when Prisma publishes a compatible update. The affected configuration parser is not exposed through the running API.
 - With more time, the project would add refresh-token rotation, audit logs for doctor access, accessibility testing, and end-to-end browser tests.

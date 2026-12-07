@@ -5,14 +5,18 @@ import { createAuthRouter } from './auth.routes.js'
 import { AuthService } from './auth.service.js'
 import { AuthTokenService } from './auth.tokens.js'
 
-export const createProductionAuthRouter = () => {
+export const createProductionAuthModule = () => {
   const users = new PrismaAuthUserRepository(prisma)
   const authService = new AuthService(users)
   const tokens = new AuthTokenService(env.JWT_SECRET)
 
-  return createAuthRouter({
+  return {
     authService,
     tokens,
-    secureCookies: env.NODE_ENV === 'production',
-  })
+    router: createAuthRouter({
+      authService,
+      tokens,
+      secureCookies: env.NODE_ENV === 'production',
+    }),
+  }
 }
