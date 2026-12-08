@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 7 is complete: the backend feature set is available, and the React client now supports registration, login, session restoration, logout, role-aware redirects, and protected patient and doctor workspaces. Reading entry and report dashboard interfaces will be added in the next frontend phases.
+Phase 8 is complete: patients can register and sign in, then add, view, edit, and delete their own glucose readings from the React dashboard. The client includes pagination, daily slot ordering, duplicate-slot and daily-limit API feedback, and reading-form tests. Report summaries, charts, and the doctor-facing interface will be added in the next frontend phases.
 
 ## Repository structure
 
@@ -141,6 +141,12 @@ The React client provides these routes:
 
 The client restores the current session through `/api/auth/me`, sends authentication cookies with every API request, and redirects authenticated users to the workspace matching their role. Protected pages show a retry state when the API is unavailable. During local development, Vite proxies `/api` to `http://localhost:3000`, so no permissive CORS configuration is required.
 
+## Frontend readings
+
+The patient dashboard provides a date-aware reading form and a paginated history table. Patients can create a reading, select an existing daily reading to edit it, or delete one after an explicit confirmation step. Successful mutations refresh both the daily view and reading history.
+
+Client-side validation mirrors the API rules for required values, whole numbers from 40 through 600 mg/dl, and future dates. Database-dependent rules such as duplicate slots and the four-reading daily limit are enforced by the API and displayed beside the form using the server's field-level message.
+
 ## Run locally
 
 Start the client and server together:
@@ -169,7 +175,7 @@ npm run db:validate
 npm test
 ```
 
-API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report calculations, doctor assignments, concealed unassigned patients, and read-only doctor access without requiring a live database.
+API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report calculations, doctor assignments, concealed unassigned patients, and read-only doctor access without requiring a live database. React Testing Library tests cover the reading form's required, range, integer, future-date, successful-submit, and API-error behavior.
 
 ## Planned architecture
 
