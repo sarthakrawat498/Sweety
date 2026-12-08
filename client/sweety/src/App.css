@@ -882,6 +882,196 @@ input:focus-visible {
   font-size: 0.8rem;
 }
 
+.doctor-workspace {
+  width: min(90rem, calc(100% - 3rem));
+}
+
+.doctor-directory-layout {
+  display: grid;
+  margin-top: 3.5rem;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.patient-directory {
+  position: sticky;
+  top: 6.5rem;
+  padding: 1.3rem;
+}
+
+.patient-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.patient-list-item {
+  display: grid;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.patient-list-item:hover {
+  background: var(--surface-soft);
+}
+
+.patient-list-item[data-selected='true'] {
+  border-color: #e2bccb;
+  background: var(--accent-soft);
+}
+
+.patient-avatar {
+  display: grid;
+  width: 2.45rem;
+  height: 2.45rem;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  color: var(--accent-dark);
+  font-size: 0.72rem;
+  font-weight: 850;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.patient-list-item > span:last-child {
+  min-width: 0;
+}
+
+.patient-list-item strong,
+.patient-list-item small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patient-list-item strong {
+  font-size: 0.84rem;
+}
+
+.patient-list-item small {
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+}
+
+.directory-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+.directory-pagination span {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.directory-empty {
+  display: grid;
+  min-height: 10rem;
+  place-content: center;
+  text-align: center;
+}
+
+.directory-empty strong {
+  font-size: 0.9rem;
+}
+
+.directory-empty span {
+  max-width: 12rem;
+  margin-top: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.doctor-report-view {
+  min-width: 0;
+}
+
+.selected-patient-heading {
+  display: flex;
+  min-height: 7.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: linear-gradient(120deg, var(--accent-soft), white 65%);
+}
+
+.selected-patient-heading h2 {
+  margin: 0.2rem 0;
+  font-size: 1.55rem;
+}
+
+.selected-patient-heading > div > p:last-child {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.doctor-report-cards {
+  grid-template-columns: repeat(3, minmax(12rem, 1fr));
+}
+
+.doctor-report-cards .report-card {
+  min-height: 15.5rem;
+}
+
+.doctor-daily-panel {
+  margin-top: 1rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+}
+
+.doctor-reading-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.doctor-report-placeholder {
+  display: grid;
+  min-height: 24rem;
+  place-content: center;
+  place-items: center;
+  text-align: center;
+}
+
+.doctor-report-placeholder > span {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.3rem;
+}
+
+.doctor-report-placeholder h2 {
+  margin: 0.9rem 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.doctor-report-placeholder p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
 .table-scroll {
   overflow-x: auto;
 }
@@ -990,6 +1180,22 @@ input:focus-visible {
   .report-card {
     min-height: auto;
   }
+
+  .doctor-directory-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-directory {
+    position: static;
+  }
+
+  .patient-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doctor-report-cards {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 620px) {
@@ -1050,6 +1256,15 @@ input:focus-visible {
 
   .chart-canvas {
     height: 16rem;
+  }
+
+  .patient-list {
+    grid-template-columns: 1fr;
+  }
+
+  .selected-patient-heading {
+    align-items: stretch;
+    flex-direction: column;
   }
 }
 
