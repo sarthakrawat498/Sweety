@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 6 is complete: the backend now supports authentication, patient reading management, patient reports, and read-only doctor access to explicitly assigned patients. Frontend authentication and dashboards will be added in the next phases.
+Phase 7 is complete: the backend feature set is available, and the React client now supports registration, login, session restoration, logout, role-aware redirects, and protected patient and doctor workspaces. Reading entry and report dashboard interfaces will be added in the next frontend phases.
 
 ## Repository structure
 
@@ -127,6 +127,19 @@ Doctor endpoints require an authenticated `DOCTOR` account. Every patient-specif
 | `GET`  | `/api/doctor/patients/:patientId/reports/chart?month=2026-10`           | View monthly chart data        |
 
 No doctor mutation routes are exposed. Doctors cannot add, edit, or delete patient readings.
+
+## Frontend authentication
+
+The React client provides these routes:
+
+| Route              | Access                                                |
+| ------------------ | ----------------------------------------------------- |
+| `/login`           | Signed-out users; accepts patient and doctor accounts |
+| `/register`        | Signed-out users; always creates a patient account    |
+| `/dashboard`       | Authenticated patients only                           |
+| `/doctor/patients` | Authenticated doctors only                            |
+
+The client restores the current session through `/api/auth/me`, sends authentication cookies with every API request, and redirects authenticated users to the workspace matching their role. Protected pages show a retry state when the API is unavailable. During local development, Vite proxies `/api` to `http://localhost:3000`, so no permissive CORS configuration is required.
 
 ## Run locally
 
