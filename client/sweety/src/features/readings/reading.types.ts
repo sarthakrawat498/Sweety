@@ -44,14 +44,3 @@ export interface ReadingPageResponse {
   data: Reading[]
   pagination: Pagination
 }
-
-export interface DailyReadingResponse {
-  range: { from: string; to: string }
-  summary: {
-    highest: number | null
-    lowest: number | null
-    average: number | null
-    count: number
-  }
-  readings: ReadingItem[]
-}

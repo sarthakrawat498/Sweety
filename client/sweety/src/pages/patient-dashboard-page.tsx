@@ -9,6 +9,8 @@ import { ReadingHistory } from '../features/readings/reading-history.js'
 import type { ReadingFormInput } from '../features/readings/reading.schemas.js'
 import type { ReadingItem } from '../features/readings/reading.types.js'
 import { useAuth } from '../features/auth/use-auth.js'
+import { PatientReports } from '../features/reports/patient-reports.js'
+import { reportApi, reportKeys } from '../features/reports/report.api.js'
 
 const localToday = () => {
   const now = new Date()
@@ -30,8 +32,8 @@ export function PatientDashboardPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const daily = useQuery({
-    queryKey: readingKeys.daily(selectedDate),
-    queryFn: () => readingApi.daily(selectedDate),
+    queryKey: reportKeys.daily(selectedDate),
+    queryFn: () => reportApi.daily(selectedDate),
   })
   const history = useQuery({
     queryKey: readingKeys.page(historyPage, historyPageSize),
@@ -41,7 +43,7 @@ export function PatientDashboardPage() {
   const refreshReadingData = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: readingKeys.all }),
-      queryClient.invalidateQueries({ queryKey: ['reports'] }),
+      queryClient.invalidateQueries({ queryKey: reportKeys.all }),
     ])
   }
 
@@ -135,6 +137,8 @@ export function PatientDashboardPage() {
           />
         </section>
       </div>
+
+      <PatientReports selectedDate={selectedDate} />
 
       <ReadingHistory
         result={history.data}

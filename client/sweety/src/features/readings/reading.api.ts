@@ -1,6 +1,5 @@
 import { apiRequest } from '../../api/http.js'
 import type {
-  DailyReadingResponse,
   Reading,
   ReadingInput,
   ReadingPageResponse,
@@ -14,19 +13,12 @@ export const readingKeys = {
   all: ['readings'] as const,
   page: (page: number, limit: number) =>
     ['readings', 'page', page, limit] as const,
-  daily: (date: string) => ['reports', 'daily', date] as const,
 }
 
 export const readingApi = {
   list(page: number, limit = 10) {
     return apiRequest<ReadingPageResponse>(
       `/api/readings?page=${page}&limit=${limit}`,
-    )
-  },
-
-  daily(date: string) {
-    return apiRequest<DailyReadingResponse>(
-      `/api/reports/daily?date=${encodeURIComponent(date)}`,
     )
   },
 
