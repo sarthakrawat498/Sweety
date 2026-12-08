@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 5 is complete: authentication, role authorization, reading management, and patient reports are available through the API. Reports include daily, month-to-date, previous-month, and monthly chart data. Doctor-facing data routes will be added in the next backend phase.
+Phase 6 is complete: the backend now supports authentication, patient reading management, patient reports, and read-only doctor access to explicitly assigned patients. Frontend authentication and dashboards will be added in the next phases.
 
 ## Repository structure
 
@@ -113,6 +113,21 @@ All report endpoints currently require an authenticated patient session and use 
 
 Summary responses contain `highest`, `lowest`, `average`, and `count`. Averages are rounded to one decimal place. Empty reports return `null` for the three glucose statistics and zero for `count`. Daily reports also return their readings in clinical slot order; chart data is ordered by date and then slot.
 
+## Doctor API
+
+Doctor endpoints require an authenticated `DOCTOR` account. Every patient-specific request verifies an assignment first. Unassigned and nonexistent patient IDs both return `404 Patient not found` so the API does not disclose other accounts.
+
+| Method | Endpoint                                                                | Purpose                        |
+| ------ | ----------------------------------------------------------------------- | ------------------------------ |
+| `GET`  | `/api/doctor/patients?page=1&limit=20`                                  | List assigned patients         |
+| `GET`  | `/api/doctor/patients/:patientId/readings?page=1&limit=20`              | View patient readings          |
+| `GET`  | `/api/doctor/patients/:patientId/reports/daily?date=2026-10-15`         | View the daily report          |
+| `GET`  | `/api/doctor/patients/:patientId/reports/month-to-date?date=2026-10-15` | View the month-to-date report  |
+| `GET`  | `/api/doctor/patients/:patientId/reports/monthly?date=2026-10-15`       | View the previous-month report |
+| `GET`  | `/api/doctor/patients/:patientId/reports/chart?month=2026-10`           | View monthly chart data        |
+
+No doctor mutation routes are exposed. Doctors cannot add, edit, or delete patient readings.
+
 ## Run locally
 
 Start the client and server together:
@@ -141,7 +156,7 @@ npm run db:validate
 npm test
 ```
 
-API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report boundaries, summary calculations, and chart ordering without requiring a live database.
+API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report calculations, doctor assignments, concealed unassigned patients, and read-only doctor access without requiring a live database.
 
 ## Planned architecture
 

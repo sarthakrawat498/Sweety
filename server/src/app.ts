@@ -5,12 +5,14 @@ import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 
 interface AppDependencies {
   authRouter: Router
+  doctorRouter?: Router
   readingRouter?: Router
   reportRouter?: Router
 }
 
 export const createApp = ({
   authRouter,
+  doctorRouter,
   readingRouter,
   reportRouter,
 }: AppDependencies) => {
@@ -25,6 +27,9 @@ export const createApp = ({
   })
 
   app.use('/api/auth', authRouter)
+  if (doctorRouter) {
+    app.use('/api/doctor', doctorRouter)
+  }
   if (readingRouter) {
     app.use('/api/readings', readingRouter)
   }
