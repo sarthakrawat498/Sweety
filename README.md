@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 11 is complete: the full patient and doctor feature set is implemented, tested, and containerized. Docker Compose starts PostgreSQL, applies migrations, loads repeatable demo data, launches the Express API, and serves the production React build through Nginx on port 5173.
+The full patient and doctor feature set is implemented, tested, and containerized. Docker Compose starts PostgreSQL, applies migrations, loads repeatable demo data, launches the Express API, and serves the production React build through Nginx on port 5173.
 
 ## Repository structure
 
@@ -40,7 +40,7 @@ npm install
 Copy `.env.example` to `.env`, then update `DATABASE_URL` if your PostgreSQL credentials or database name differ:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sweety?schema=public"
+DATABASE_URL="postgresql://username:password@localhost:5432/sweety?schema=public"
 APP_TIMEZONE="Asia/Kolkata"
 PORT=3000
 JWT_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
