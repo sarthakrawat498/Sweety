@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 10 is complete: patients can manage readings and review reports, while doctors can browse their assigned patients and open read-only daily, month-to-date, previous-month, trend, and reading-history views. Both workspaces include responsive empty, loading, and error states.
+Phase 11 is complete: the full patient and doctor feature set is implemented, tested, and containerized. Docker Compose starts PostgreSQL, applies migrations, loads repeatable demo data, launches the Express API, and serves the production React build through Nginx on port 5174.
 
 ## Repository structure
 
@@ -13,6 +13,8 @@ Phase 10 is complete: patients can manage readings and review reports, while doc
 |-- client/sweety/   React and Vite frontend
 |-- server/          Node.js and Express API
 |-- prisma/          PostgreSQL schema, migrations, and demo seed script
+|-- Dockerfile       API build and database setup image
+|-- docker-compose.yml  Complete local container stack
 |-- package.json     Shared workspace commands
 `-- README.md
 ```
@@ -25,7 +27,7 @@ The frontend currently remains in the generated `client/sweety` directory so the
 - npm 10 or newer
 - PostgreSQL 15 or newer
 
-Docker setup will be added in the final infrastructure phase. For now, use an existing local PostgreSQL instance.
+Alternatively, Docker Desktop with Docker Compose can run the complete stack without a local Node.js or PostgreSQL installation.
 
 ## Install
 
@@ -44,6 +46,8 @@ PORT=3000
 JWT_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
 NODE_ENV="development"
 ```
+
+The optional Compose overrides in `.env.example` control the PostgreSQL credentials and exposed ports. The defaults use PostgreSQL on `5432`, the API on `3000`, and the frontend on `5174`.
 
 Create the empty `sweety` database, apply the committed migration, and load demo data:
 
@@ -159,6 +163,30 @@ The `/doctor/patients` workspace presents a paginated directory containing only 
 
 Doctors have no mutation controls in the interface. Every request uses the assignment-protected doctor API rather than the patient's own endpoints, so manually changing a patient identifier cannot expose an unassigned patient.
 
+## Run with Docker
+
+Copy `.env.example` to `.env` and replace `JWT_SECRET` before sharing or deploying the stack. Then build and start every service:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:5174`. Compose waits for PostgreSQL, applies the committed migration, runs the repeatable seed, waits for the API health check, and then starts the Nginx frontend. The demo accounts listed above are ready to use.
+
+Stop the containers while preserving database data:
+
+```bash
+docker compose down
+```
+
+To also remove the PostgreSQL volume and start with a clean seeded database next time:
+
+```bash
+docker compose down -v
+```
+
+The Compose configuration defaults to `NODE_ENV=development` because it is served over local HTTP. For a public deployment, terminate TLS in front of the web container, set `NODE_ENV=production` to enable secure cookies, and provide strong `JWT_SECRET` and PostgreSQL credentials through the deployment platform rather than committing them.
+
 ## Run locally
 
 Start the client and server together:
@@ -185,6 +213,7 @@ npm run format:check
 npm run build
 npm run db:validate
 npm test
+docker compose config
 ```
 
 API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report calculations, doctor assignments, concealed unassigned patients, and read-only doctor access without requiring a live database. React Testing Library tests cover the reading form, report summaries, assigned-patient selection, patient-directory pagination, and empty states.
@@ -209,5 +238,6 @@ API tests cover authentication, role authorization, reading validation, ownershi
 - Reading dates will be stored as PostgreSQL `DATE` values and exchanged as `YYYY-MM-DD` strings to avoid UTC date shifts.
 - The API decides whether a date is in the future using `APP_TIMEZONE`, rather than the server machine's local timezone.
 - Report ranges will be inclusive, and an empty report will return a count of zero with nullable summary values.
+- Docker Compose runs migrations and the repeatable seed before starting the API. Its named PostgreSQL volume persists across ordinary `docker compose down` commands.
 - Prisma 7.10.1 currently pins a development-time configuration dependency with a published ReDoS advisory. npm offers only an unsupported Prisma 6 downgrade; this should be revisited when Prisma publishes a compatible update. The affected configuration parser is not exposed through the running API.
 - With more time, the project would add refresh-token rotation, audit logs for doctor access, accessibility testing, and end-to-end browser tests.
