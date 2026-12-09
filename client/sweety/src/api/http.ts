@@ -32,17 +32,37 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}) {
     headers.set('Content-Type', 'application/json')
   }
 
-  const response = await fetch(path, {
-    ...init,
-    credentials: 'include',
-    headers,
-  })
+  let response: Response
+
+  try {
+    response = await fetch(path, {
+      ...init,
+      credentials: 'include',
+      headers,
+    })
+  } catch {
+    throw new ApiError(
+      0,
+      'API_UNAVAILABLE',
+      'Cannot reach the Sweety API. Make sure the server and database are running.',
+    )
+  }
 
   if (response.status === 204) {
     return undefined as T
   }
 
-  const body = (await response.json()) as T & ApiErrorBody
+  let body: T & ApiErrorBody
+
+  try {
+    body = (await response.json()) as T & ApiErrorBody
+  } catch {
+    throw new ApiError(
+      response.status,
+      'INVALID_RESPONSE',
+      'The Sweety API returned an invalid response. Check the server logs and try again.',
+    )
+  }
 
   if (!response.ok) {
     throw new ApiError(

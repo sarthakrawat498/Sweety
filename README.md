@@ -4,7 +4,7 @@ Sweety is a blood glucose tracker for diabetes patients and their assigned docto
 
 ## Project status
 
-Phase 11 is complete: the full patient and doctor feature set is implemented, tested, and containerized. Docker Compose starts PostgreSQL, applies migrations, loads repeatable demo data, launches the Express API, and serves the production React build through Nginx on port 5174.
+Phase 11 is complete: the full patient and doctor feature set is implemented, tested, and containerized. Docker Compose starts PostgreSQL, applies migrations, loads repeatable demo data, launches the Express API, and serves the production React build through Nginx on port 5173.
 
 ## Repository structure
 
@@ -47,7 +47,7 @@ JWT_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
 NODE_ENV="development"
 ```
 
-The optional Compose overrides in `.env.example` control the PostgreSQL credentials and exposed ports. The defaults use PostgreSQL on `5432`, the API on `3000`, and the frontend on `5174`.
+The optional Compose overrides in `.env.example` control the PostgreSQL credentials and exposed ports. The defaults use PostgreSQL on `5432`, the API on `3000`, and the frontend on `5173`.
 
 Create the empty `sweety` database, apply the committed migration, and load demo data:
 
@@ -171,7 +171,7 @@ Copy `.env.example` to `.env` and replace `JWT_SECRET` before sharing or deployi
 docker compose up --build
 ```
 
-Open `http://localhost:5174`. Compose waits for PostgreSQL, applies the committed migration, runs the repeatable seed, waits for the API health check, and then starts the Nginx frontend. The demo accounts listed above are ready to use.
+Open `http://localhost:5173`. Compose waits for PostgreSQL, applies the committed migration, runs the repeatable seed, waits for the API health check, and then starts the Nginx frontend. The demo accounts listed above are ready to use.
 
 Stop the containers while preserving database data:
 
@@ -189,19 +189,40 @@ The Compose configuration defaults to `NODE_ENV=development` because it is serve
 
 ## Run locally
 
-Start the client and server together:
+Run the following commands from the repository root—the folder containing the main `package.json`.
+
+To start the frontend and backend together:
 
 ```bash
 npm run dev
 ```
 
-The frontend currently runs at `http://localhost:5174`. The API runs at `http://localhost:3000`, with a health check at `GET /api/health`. Port 5174 is temporary; the frontend will return to Vite's default port 5173 in a later phase.
+The frontend runs at `http://localhost:5173`. The API runs at `http://localhost:3000`, with a health check at `GET /api/health`.
 
-Run either application independently:
+To start only the backend from the repository root:
+
+```bash
+npm run dev:server
+```
+
+The equivalent command from inside the backend folder is:
+
+```bash
+cd server
+npm run dev
+```
+
+To start only the frontend from the repository root, preferably in a second terminal:
 
 ```bash
 npm run dev:client
-npm run dev:server
+```
+
+The equivalent command from inside the frontend folder is:
+
+```bash
+cd client/sweety
+npm run dev
 ```
 
 ## Quality checks
@@ -218,7 +239,7 @@ docker compose config
 
 API tests cover authentication, role authorization, reading validation, ownership isolation, pagination, editing, deletion, report calculations, doctor assignments, concealed unassigned patients, and read-only doctor access without requiring a live database. React Testing Library tests cover the reading form, report summaries, assigned-patient selection, patient-directory pagination, and empty states.
 
-## Planned architecture
+## Architecture
 
 - React, Vite, TypeScript, React Router, TanStack Query, and React Hook Form
 - Express and TypeScript with schema validation at the API boundary
@@ -229,15 +250,15 @@ API tests cover authentication, role authorization, reading validation, ownershi
 
 ## Notes
 
-- Public registration will create patient accounts only. Doctor accounts will be seeded or created through a future administrative process.
-- Passwords must contain 8–72 characters. The upper bound avoids bcrypt's silent input truncation behavior.
-- Sessions last seven days. Logging in again replaces the browser's current session cookie; server-side session revocation is outside the current scope.
-- A patient may be assigned to more than one doctor.
-- Email addresses will be normalized to lowercase by the authentication service before storage; the database unique index then prevents duplicates.
-- The database enforces values from 40 through 600 mg/dl, one reading per patient/date/slot, and distinct users in a doctor-patient assignment. Application services will additionally verify that assignment members have the correct roles.
-- Reading dates will be stored as PostgreSQL `DATE` values and exchanged as `YYYY-MM-DD` strings to avoid UTC date shifts.
-- The API decides whether a date is in the future using `APP_TIMEZONE`, rather than the server machine's local timezone.
-- Report ranges will be inclusive, and an empty report will return a count of zero with nullable summary values.
-- Docker Compose runs migrations and the repeatable seed before starting the API. Its named PostgreSQL volume persists across ordinary `docker compose down` commands.
-- Prisma 7.10.1 currently pins a development-time configuration dependency with a published ReDoS advisory. npm offers only an unsupported Prisma 6 downgrade; this should be revisited when Prisma publishes a compatible update. The affected configuration parser is not exposed through the running API.
-- With more time, the project would add refresh-token rotation, audit logs for doctor access, accessibility testing, and end-to-end browser tests.
+### Assumptions
+
+- Public sign-up creates patient accounts only. For this version, doctor accounts and doctor–patient assignments are created by the seed script or directly in the database.
+- A patient can be assigned to more than one doctor, but a doctor can only view patients assigned to them.
+- Reading dates are treated as calendar dates in `APP_TIMEZONE`, and future readings are not allowed.
+- Cookie sessions last seven days. Full session management, such as viewing and revoking active sessions, is outside the current scope.
+
+### What I would improve with more time
+
+I would first add an admin interface. Right now, doctor accounts and patient assignments are managed through the seed data or database, which works for this project but is not a practical real-world flow. An admin should be able to create or approve doctor accounts and assign, reassign, or remove patients without touching the database.
+
+After that, I would focus on making the application easier to scale and operate: stronger session management, rate limiting, audit logs for doctor access, monitoring, and better deployment configuration. On the product side, useful additions would be glucose targets, reminders, CSV or PDF exports, and notifications. I would also add end-to-end and accessibility tests before treating it as production-ready.
